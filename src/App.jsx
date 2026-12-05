@@ -10,6 +10,7 @@ import MyWishlist from './pages/MyWishlist.jsx'
 import Friends from './pages/Friends.jsx'
 import Person from './pages/Person.jsx'
 import Gifts from './pages/Gifts.jsx'
+import Received from './pages/Received.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -47,6 +48,7 @@ export default function App() {
               <Route path="people" element={<Navigate to="/app/friends" replace />} />
               <Route path="people/:personId" element={<LegacyPersonRedirect />} />
               <Route path="gifts" element={<Gifts />} />
+              <Route path="received" element={<Received />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

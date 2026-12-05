@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { SignInButton, SignUpButton, UserButton, useAuth } from '@clerk/react'
-import { Gift, Users, ShoppingBag, Loader2, Lock, CalendarHeart } from 'lucide-react'
+import { Gift, Users, ShoppingBag, Loader2, Lock, CalendarHeart, PartyPopper } from 'lucide-react'
 import Logo, { LogoMark } from './Logo.jsx'
 import { ProfileProvider, useProfile } from '../lib/profile.jsx'
 import { FriendsProvider, useFriends } from '../lib/friends.jsx'
@@ -9,6 +9,7 @@ const NAV = [
   { to: '/app/wishlist', label: 'My wishlist', icon: Gift },
   { to: '/app/friends', label: 'Friends', icon: Users, badge: 'requests' },
   { to: '/app/gifts', label: "Gifts I'm buying", icon: ShoppingBag },
+  { to: '/app/received', label: 'Gifts I received', icon: PartyPopper },
 ]
 
 export default function AppLayout() {

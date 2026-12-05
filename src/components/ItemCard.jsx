@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ExternalLink, Pencil, Trash2, Gift, Check, Loader2, Heart, PackageCheck } from 'lucide-react'
+import { ExternalLink, Pencil, Trash2, Gift, Check, Loader2, Heart, PackageCheck, PartyPopper } from 'lucide-react'
 import { formatPrice, hostname } from '../lib/format.js'
 import { isUploadedPhoto } from '../lib/photos.js'
 
@@ -10,7 +10,7 @@ import { isUploadedPhoto } from '../lib/photos.js'
  *                  Bought it + Unclaim, then "You bought this" + Undo).
  *                  Buyers are never named.
  */
-export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRelease, onBought }) {
+export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRelease, onBought, onGifted }) {
   const [busy, setBusy] = useState(false)
   const [imgBroken, setImgBroken] = useState(false)
 
@@ -78,6 +78,11 @@ export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRele
             >
               <Trash2 size={15} /> Remove
             </button>
+            {onGifted && (
+              <button className="btn btn--ghost btn--sm item__gifted" onClick={() => onGifted(item)}>
+                <PartyPopper size={15} /> Gifted
+              </button>
+            )}
           </>
         )}
 

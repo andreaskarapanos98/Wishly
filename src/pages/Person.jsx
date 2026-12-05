@@ -10,7 +10,8 @@ import { useSupabase } from '../lib/supabase.jsx'
 import { useProfile } from '../lib/profile.jsx'
 import { useToast, errorMessage } from '../lib/toast.jsx'
 import { useFriends } from '../lib/friends.jsx'
-import { claimItem, getProfile, listItems, releaseClaim, removeFriendship, setBought } from '../lib/api.js'
+import { claimItem, getProfile, listItems, listReceived, releaseClaim, removeFriendship, setBought } from '../lib/api.js'
+import ReceivedList from '../components/ReceivedList.jsx'
 import { firstName } from '../lib/format.js'
 
 export default function Person() {
@@ -172,6 +173,28 @@ export default function Person() {
           ))}
         </div>
       )}
+
+      <PersonReceived personId={personId} name={name} />
     </>
+  )
+}
+
+/** "Gifts {name} received" — read-only, shown below a friend's wishlist. */
+function PersonReceived({ personId, name }) {
+  const sb = useSupabase()
+  const [gifts, setGifts] = useState([])
+
+  useEffect(() => {
+    listReceived(sb, personId)
+      .then(setGifts)
+      .catch(() => setGifts([])) // e.g. migration 006 not run yet
+  }, [sb, personId])
+
+  if (!gifts.length) return null
+  return (
+    <section className="received-section">
+      <h2 className="section-title">Gifts {name} received</h2>
+      <ReceivedList gifts={gifts} />
+    </section>
   )
 }

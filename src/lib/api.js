@@ -116,14 +116,17 @@ export async function removeFriendshipWith(sb, userId, personId) {
  * `claim: { mine, bought }` when it's taken. Who took it is never available.
  */
 export async function listItems(sb, ownerId, { withClaims = false } = {}) {
+  const query = (hideGifted) => {
+    let q = sb.from('wishlist_items').select('*').eq('owner_id', ownerId)
+    if (hideGifted) q = q.is('gifted_at', null)
+    return q.order('priority', { ascending: false }).order('created_at', { ascending: false })
+  }
   const [items, claimed] = await Promise.all([
-    sb
-      .from('wishlist_items')
-      .select('*')
-      .eq('owner_id', ownerId)
-      .order('priority', { ascending: false })
-      .order('created_at', { ascending: false })
-      .then(unwrap),
+    query(true).then(async (res) => {
+      // Database without migration 006 (no gifted_at column yet): list everything.
+      if (res.error?.code === '42703') return unwrap(await query(false))
+      return unwrap(res)
+    }),
     withClaims ? sb.rpc('claimed_items', { person: ownerId }).then(unwrap) : [],
   ])
   const claims = new Map(claimed.map((c) => [c.item_id, { mine: c.mine, bought: c.bought }]))
@@ -140,6 +143,33 @@ export async function updateItem(sb, id, changes) {
 
 export async function deleteItem(sb, id) {
   unwrap(await sb.from('wishlist_items').delete().eq('id', id))
+}
+
+// ---------------------------------------------------------------- gifted
+
+/**
+ * Mark one of your wishes as gifted. `giverIds` are friends' profile ids,
+ * `otherName` an optional typed name (e.g. "Mum"), `date` a YYYY-MM-DD string.
+ */
+export async function markGifted(sb, itemId, { giverIds, otherName, date }) {
+  unwrap(
+    await sb.rpc('mark_gifted', {
+      item: itemId,
+      givers: giverIds,
+      other_name: otherName || null,
+      on_date: date || null,
+    }),
+  )
+}
+
+/** Put a gifted wish back on the wishlist. */
+export async function unmarkGifted(sb, itemId) {
+  unwrap(await sb.rpc('unmark_gifted', { item: itemId }))
+}
+
+/** Gifts a person received (yourself or a friend), newest first, with `givers`. */
+export async function listReceived(sb, personId) {
+  return unwrap(await sb.rpc('received_gifts', { person: personId }))
 }
 
 // ---------------------------------------------------------------- claims

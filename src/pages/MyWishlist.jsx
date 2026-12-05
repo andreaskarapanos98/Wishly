@@ -4,12 +4,13 @@ import Avatar from '../components/Avatar.jsx'
 import Occasions from '../components/Occasions.jsx'
 import ItemCard from '../components/ItemCard.jsx'
 import ItemForm from '../components/ItemForm.jsx'
+import GiftedForm from '../components/GiftedForm.jsx'
 import EmptyState from '../components/EmptyState.jsx'
 import { PageLoader } from '../components/AppLayout.jsx'
 import { useSupabase } from '../lib/supabase.jsx'
 import { useProfile } from '../lib/profile.jsx'
 import { useToast, errorMessage } from '../lib/toast.jsx'
-import { createItem, deleteItem, listItems, updateItem } from '../lib/api.js'
+import { createItem, deleteItem, listItems, markGifted, updateItem } from '../lib/api.js'
 import { deleteWishPhoto } from '../lib/photos.js'
 import { firstName } from '../lib/format.js'
 
@@ -19,6 +20,7 @@ export default function MyWishlist() {
   const { profile, openDetails } = useProfile()
   const [items, setItems] = useState(null)
   const [editing, setEditing] = useState(null) // null | 'new' | item
+  const [gifting, setGifting] = useState(null) // item being marked as gifted
 
   const load = useCallback(async () => {
     try {
@@ -58,6 +60,17 @@ export default function MyWishlist() {
       deleteWishPhoto(sb, item.image_url)
       setItems((list) => list.filter((i) => i.id !== item.id))
       toast('Removed from your wishlist')
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+  }
+
+  async function handleGifted(values) {
+    try {
+      await markGifted(sb, gifting.id, values)
+      setItems((list) => list.filter((i) => i.id !== gifting.id))
+      toast(`🎉 “${gifting.title}” moved to Gifts I received`)
+      setGifting(null)
     } catch (err) {
       toast(errorMessage(err), 'error')
     }
@@ -125,9 +138,14 @@ export default function MyWishlist() {
               mode="owner"
               onEdit={setEditing}
               onDelete={handleDelete}
+              onGifted={setGifting}
             />
           ))}
         </div>
+      )}
+
+      {gifting && (
+        <GiftedForm item={gifting} onSubmit={handleGifted} onClose={() => setGifting(null)} />
       )}
 
       {editing && (

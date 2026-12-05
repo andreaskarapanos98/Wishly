@@ -49,6 +49,23 @@ set claimer_id = m.new_id
 from id_map m
 where c.claimer_id = m.old_id;
 
+-- 3b. Who gave which gift ("Gifts I received"). Skipped if migration 006
+--     hasn't been run yet.
+do $
+begin
+  if to_regclass('public.item_givers') is not null then
+    delete from public.item_givers g
+    using id_map m
+    where g.giver_id = m.old_id
+      and exists (select 1 from public.item_givers g2
+                  where g2.item_id = g.item_id and g2.giver_id = m.new_id);
+    update public.item_givers g
+    set giver_id = m.new_id
+    from id_map m
+    where g.giver_id = m.old_id;
+  end if;
+end $;
+
 -- 4. Friendships. Work out each row's new pair first. If the same two people
 --    already re-added each other after the switch, keep one row per pair
 --    (an accepted one before a pending one, then the oldest).
