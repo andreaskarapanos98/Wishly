@@ -30,8 +30,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          # Served from https://<user>.github.io/<repo>/
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # Served from the custom domain root: https://wishystar.com/
+          BASE_PATH: /
           # Public keys, stored as repository *variables* (Settings → Secrets and variables → Actions → Variables)
           VITE_CLERK_PUBLISHABLE_KEY: ${{ vars.VITE_CLERK_PUBLISHABLE_KEY }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
