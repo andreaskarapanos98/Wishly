@@ -162,7 +162,9 @@ export default function Landing() {
         <div className="container footer__inner">
           <Logo />
           <p className="muted">Made with care for friends who like giving good gifts.</p>
-          <p className="muted">© {new Date().getFullYear()} Wishly</p>
+          <p className="muted">
+            © {new Date().getFullYear()} Wishly · <a href="/privacy.html">Privacy policy</a>
+          </p>
         </div>
       </footer>
     </div>
