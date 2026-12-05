@@ -113,7 +113,7 @@ export async function removeFriendshipWith(sb, userId, personId) {
 
 /**
  * A person's wishes. For a friend's list (`withClaims`), each item gets
- * `claim: { mine }` when it's taken. Who took it is never available.
+ * `claim: { mine, bought }` when it's taken. Who took it is never available.
  */
 export async function listItems(sb, ownerId, { withClaims = false } = {}) {
   const [items, claimed] = await Promise.all([
@@ -126,7 +126,7 @@ export async function listItems(sb, ownerId, { withClaims = false } = {}) {
       .then(unwrap),
     withClaims ? sb.rpc('claimed_items', { person: ownerId }).then(unwrap) : [],
   ])
-  const claims = new Map(claimed.map((c) => [c.item_id, { mine: c.mine }]))
+  const claims = new Map(claimed.map((c) => [c.item_id, { mine: c.mine, bought: c.bought }]))
   return items.map((item) => ({ ...item, claim: claims.get(item.id) ?? null }))
 }
 
@@ -156,12 +156,24 @@ export async function releaseClaim(sb, itemId) {
   unwrap(await sb.from('claims').delete().eq('item_id', itemId))
 }
 
+/** Mark one of your claims as bought (or undo that). */
+export async function setBought(sb, itemId, bought) {
+  const { data, error } = await sb
+    .from('claims')
+    .update({ bought_at: bought ? new Date().toISOString() : null })
+    .eq('item_id', itemId)
+    .select('item_id')
+  if (error) throw error
+  if (!data?.length) throw new Error('This gift is no longer claimed by you.')
+}
+
 export async function listMyClaims(sb, userId) {
   return unwrap(
     await sb
       .from('claims')
       .select(
         `created_at,
+         bought_at,
          item:wishlist_items!claims_item_id_fkey (
            *,
            owner:profiles!wishlist_items_owner_id_fkey ( ${PERSON_FIELDS} )

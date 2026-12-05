@@ -120,7 +120,7 @@ function SignInWall() {
     <main className="setup">
       <div className="setup__card setup__card--center">
         <LogoMark size={44} />
-        <h1 className="setup__title">Sign in to Wishly</h1>
+        <h1 className="setup__title">Sign in to WishyStar</h1>
         <p className="muted">
           <Lock size={14} style={{ verticalAlign: '-2px' }} /> Wishlists are only visible to friends
           who have signed in.

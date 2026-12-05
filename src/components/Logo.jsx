@@ -14,9 +14,9 @@ export function LogoMark({ size = 30 }) {
 
 export default function Logo({ to = '/', light = false }) {
   return (
-    <Link to={to} className={`logo ${light ? 'logo--light' : ''}`} aria-label="Wishly home">
+    <Link to={to} className={`logo ${light ? 'logo--light' : ''}`} aria-label="WishyStar home">
       <LogoMark />
-      <span className="logo__word">Wishly</span>
+      <span className="logo__word">WishyStar</span>
     </Link>
   )
 }

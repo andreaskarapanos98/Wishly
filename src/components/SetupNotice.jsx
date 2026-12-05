@@ -8,7 +8,7 @@ export default function SetupNotice({ missing }) {
         <LogoMark size={44} />
         <h1 className="setup__title">Almost there</h1>
         <p>
-          Wishly needs a few keys before it can run. Copy <code>.env.example</code> to{' '}
+          WishyStar needs a few keys before it can run. Copy <code>.env.example</code> to{' '}
           <code>.env.local</code>, fill in these values and restart <code>npm run dev</code>:
         </p>
         <ul className="setup__list">

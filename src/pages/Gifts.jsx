@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ShoppingBag, ExternalLink } from 'lucide-react'
+import { ShoppingBag, ExternalLink, PackageCheck } from 'lucide-react'
 import Avatar from '../components/Avatar.jsx'
 import Occasions from '../components/Occasions.jsx'
 import EmptyState from '../components/EmptyState.jsx'
@@ -8,7 +8,7 @@ import { PageLoader } from '../components/AppLayout.jsx'
 import { useSupabase } from '../lib/supabase.jsx'
 import { useProfile } from '../lib/profile.jsx'
 import { useToast, errorMessage } from '../lib/toast.jsx'
-import { listMyClaims, releaseClaim } from '../lib/api.js'
+import { listMyClaims, releaseClaim, setBought } from '../lib/api.js'
 import { formatPrice, hostname } from '../lib/format.js'
 
 export default function Gifts() {
@@ -37,6 +37,21 @@ export default function Gifts() {
       toast('Claim removed')
     } catch (err) {
       toast(errorMessage(err), 'error')
+    }
+  }
+
+  async function handleBought(item, bought) {
+    try {
+      await setBought(sb, item.id, bought)
+      setClaims((list) =>
+        list.map((c) =>
+          c.item.id === item.id ? { ...c, bought_at: bought ? new Date().toISOString() : null } : c,
+        ),
+      )
+      toast(bought ? `Marked “${item.title}” as bought` : 'Marked as not bought yet')
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+      load()
     }
   }
 
@@ -72,8 +87,8 @@ export default function Gifts() {
         </EmptyState>
       ) : (
         <ul className="gift-list">
-          {claims.map(({ item }) => (
-            <li key={item.id} className="gift-row">
+          {claims.map(({ item, bought_at }) => (
+            <li key={item.id} className={`gift-row ${bought_at ? 'gift-row--bought' : ''}`}>
               <Link to={`/app/friends/${item.owner.id}`} className="gift-row__person">
                 <Avatar person={item.owner} size={44} />
               </Link>
@@ -98,9 +113,29 @@ export default function Gifts() {
                     {hostname(item.url) ?? 'Open'} <ExternalLink size={13} />
                   </a>
                 )}
-                <button className="btn btn--link btn--sm" onClick={() => handleRelease(item)}>
-                  Unclaim
-                </button>
+                {bought_at ? (
+                  <>
+                    <span className="tag-bought">
+                      <PackageCheck size={13} /> Bought
+                    </span>
+                    <button
+                      className="btn btn--link btn--sm"
+                      onClick={() => handleBought(item, false)}
+                      title="Mark as not bought yet"
+                    >
+                      Undo
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button className="btn btn--primary btn--sm" onClick={() => handleBought(item, true)}>
+                      <PackageCheck size={15} /> Bought it
+                    </button>
+                    <button className="btn btn--link btn--sm" onClick={() => handleRelease(item)}>
+                      Unclaim
+                    </button>
+                  </>
+                )}
               </div>
             </li>
           ))}

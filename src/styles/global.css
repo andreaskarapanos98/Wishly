@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Wishly — design tokens
+   WishyStar — design tokens
    ========================================================================== */
 :root {
   --paper: #faf7f2;
@@ -926,6 +926,7 @@ textarea.input {
 
 .item__footer {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   padding: 12px 14px 14px;
 }
@@ -959,6 +960,40 @@ textarea.input {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.claim--bought {
+  background: var(--gold-soft);
+  color: var(--ink-soft);
+}
+
+.claim-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.claim-actions .btn--primary {
+  flex: 1;
+}
+
+.tag-bought {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gift-row--bought .gift-row__title {
+  color: var(--muted);
 }
 
 /* People ---------------------------------------------------------------- */
@@ -1693,6 +1728,8 @@ textarea.input {
 
   .gift-row__side {
     width: 100%;
+    flex-wrap: wrap;
+    gap: 10px;
     justify-content: flex-end;
   }
 

@@ -397,7 +397,7 @@ function InviteButton() {
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Wishly', text: 'Join me on Wishly!', url: link })
+        await navigator.share({ title: 'WishyStar', text: 'Join me on WishyStar!', url: link })
         return
       }
       await navigator.clipboard.writeText(link)

@@ -80,6 +80,7 @@ create table if not exists public.claims (
   item_id     uuid primary key,
   claimer_id  text not null default public.current_user_id(),
   created_at  timestamptz not null default now(),
+  bought_at   timestamptz, -- set when the claimer pressed "Bought it"
   constraint claims_item_id_fkey
     foreign key (item_id) references public.wishlist_items (id) on delete cascade,
   constraint claims_claimer_id_fkey
@@ -274,9 +275,19 @@ create policy "Users can claim their friends' items"
     )
   );
 
+-- Claimers may change only bought_at, and only on their own claims.
+revoke update on public.claims from authenticated;
+grant update (bought_at) on public.claims to authenticated;
+
+create policy "Users can mark their own claims as bought"
+  on public.claims for update to authenticated
+  using (claimer_id = public.current_user_id())
+  with check (claimer_id = public.current_user_id());
+
+-- A bought gift can't be unclaimed (undo "bought" first).
 create policy "Users can release their own claims"
   on public.claims for delete to authenticated
-  using (claimer_id = public.current_user_id());
+  using (claimer_id = public.current_user_id() and bought_at is null);
 
 -- ============================================================================
 -- Storage: wish photos
@@ -313,13 +324,13 @@ create policy "Users can delete their own wish photos"
 -- Returns nothing for your own list (keeps the surprise) or for non-friends.
 -- ============================================================================
 create or replace function public.claimed_items(person text)
-returns table (item_id uuid, mine boolean)
+returns table (item_id uuid, mine boolean, bought boolean)
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select c.item_id, c.claimer_id = public.current_user_id()
+  select c.item_id, c.claimer_id = public.current_user_id(), c.bought_at is not null
   from public.claims c
   join public.wishlist_items i on i.id = c.item_id
   where i.owner_id = person

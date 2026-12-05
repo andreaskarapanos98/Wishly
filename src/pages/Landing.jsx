@@ -42,7 +42,7 @@ export default function Landing() {
           <Logo />
           <nav className="landing-nav__links" aria-label="Sections">
             <a href="#how">How it works</a>
-            <a href="#features">Why Wishly</a>
+            <a href="#features">Why WishyStar</a>
           </nav>
           {isSignedIn ? (
             <Link to="/app/wishlist" className="btn btn--outline btn--sm">
@@ -67,7 +67,7 @@ export default function Landing() {
               Gifts they’ll <em>actually</em> love.
             </h1>
             <p className="hero__lead">
-              Wishly is a private wishlist for you and your friends. Add what you’d love to
+              WishyStar is a private wishlist for you and your friends. Add what you’d love to
               receive, see what your friends are hoping for, and quietly claim a gift so nobody
               buys the same thing twice.
             </p>
@@ -126,7 +126,7 @@ export default function Landing() {
       <section id="features" className="section section--tinted">
         <div className="container">
           <div className="section__head">
-            <p className="eyebrow">Why Wishly</p>
+            <p className="eyebrow">Why WishyStar</p>
             <h2 className="section__title">Thoughtful by design</h2>
           </div>
           <div className="features">
@@ -163,7 +163,7 @@ export default function Landing() {
           <Logo />
           <p className="muted">Made with care for friends who like giving good gifts.</p>
           <p className="muted">
-            © {new Date().getFullYear()} Wishly · <a href="/privacy.html">Privacy policy</a>
+            © {new Date().getFullYear()} WishyStar · <a href="/privacy.html">Privacy policy</a>
           </p>
         </div>
       </footer>

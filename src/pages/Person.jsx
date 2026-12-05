@@ -10,7 +10,7 @@ import { useSupabase } from '../lib/supabase.jsx'
 import { useProfile } from '../lib/profile.jsx'
 import { useToast, errorMessage } from '../lib/toast.jsx'
 import { useFriends } from '../lib/friends.jsx'
-import { claimItem, getProfile, listItems, releaseClaim, removeFriendship } from '../lib/api.js'
+import { claimItem, getProfile, listItems, releaseClaim, removeFriendship, setBought } from '../lib/api.js'
 import { firstName } from '../lib/format.js'
 
 export default function Person() {
@@ -64,6 +64,16 @@ export default function Person() {
     try {
       await releaseClaim(sb, item.id)
       toast('Claim removed. Someone else can pick it now.')
+    } catch (err) {
+      toast(errorMessage(err), 'error')
+    }
+    loadItems()
+  }
+
+  async function handleBought(item, bought) {
+    try {
+      await setBought(sb, item.id, bought)
+      toast(bought ? `Marked “${item.title}” as bought` : 'Marked as not bought yet')
     } catch (err) {
       toast(errorMessage(err), 'error')
     }
@@ -157,6 +167,7 @@ export default function Person() {
               mode="friend"
               onClaim={handleClaim}
               onRelease={handleRelease}
+              onBought={handleBought}
             />
           ))}
         </div>

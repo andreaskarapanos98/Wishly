@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { ExternalLink, Pencil, Trash2, Gift, Check, Loader2, Heart } from 'lucide-react'
+import { ExternalLink, Pencil, Trash2, Gift, Check, Loader2, Heart, PackageCheck } from 'lucide-react'
 import { formatPrice, hostname } from '../lib/format.js'
 import { isUploadedPhoto } from '../lib/photos.js'
 
 /**
  * mode="owner"  → edit / delete buttons, claims are never shown (RLS hides them anyway)
  * mode="friend" → "I'll buy it" button; a taken item says "Someone is buying
- *                  this" (or "You're buying this"). Buyers are never named.
+ *                  this" / "Someone bought this" (or "You're buying this" with
+ *                  Bought it + Unclaim, then "You bought this" + Undo).
+ *                  Buyers are never named.
  */
-export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRelease }) {
+export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRelease, onBought }) {
   const [busy, setBusy] = useState(false)
   const [imgBroken, setImgBroken] = useState(false)
 
@@ -16,6 +18,7 @@ export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRele
   const site = hostname(item.url)
   const claim = mode === 'friend' ? item.claim : null
   const claimedByMe = Boolean(claim?.mine)
+  const bought = Boolean(claim?.bought)
 
   async function run(action) {
     setBusy(true)
@@ -90,22 +93,49 @@ export default function ItemCard({ item, mode, onEdit, onDelete, onClaim, onRele
         )}
 
         {mode === 'friend' && claim && (
-          <div className={`claim ${claimedByMe ? '' : 'claim--other'}`}>
+          <div className={`claim ${claimedByMe ? '' : 'claim--other'} ${bought ? 'claim--bought' : ''}`}>
             <span className="claim__icon">
-              {claimedByMe ? <Check size={15} /> : <Gift size={15} />}
+              {bought ? <PackageCheck size={15} /> : claimedByMe ? <Check size={15} /> : <Gift size={15} />}
             </span>
             <span className="claim__text">
-              {claimedByMe ? 'You’re buying this' : 'Someone is buying this'}
+              {claimedByMe
+                ? bought
+                  ? 'You bought this'
+                  : 'You’re buying this'
+                : bought
+                  ? 'Someone bought this'
+                  : 'Someone is buying this'}
             </span>
-            {claimedByMe && (
+            {claimedByMe && bought && (
               <button
                 className="btn btn--link btn--sm"
-                onClick={() => run(() => onRelease(item))}
+                onClick={() => run(() => onBought(item, false))}
                 disabled={busy}
+                title="Mark as not bought yet"
               >
                 Undo
               </button>
             )}
+          </div>
+        )}
+
+        {mode === 'friend' && claimedByMe && !bought && (
+          <div className="claim-actions">
+            <button
+              className="btn btn--primary btn--sm"
+              onClick={() => run(() => onBought(item, true))}
+              disabled={busy}
+            >
+              {busy ? <Loader2 className="spin" size={15} /> : <PackageCheck size={15} />}
+              Bought it
+            </button>
+            <button
+              className="btn btn--link btn--sm"
+              onClick={() => run(() => onRelease(item))}
+              disabled={busy}
+            >
+              Unclaim
+            </button>
           </div>
         )}
       </footer>
